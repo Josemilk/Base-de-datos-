@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">CoreDB</string>
+
+    <string name="nav_dashboard">Conexión</string>
+    <string name="nav_monitor">Métricas</string>
+    <string name="nav_storage">Ajustes</string>
+
+    <string name="action_new_link">Nuevo enlace</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_create">Crear</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_block">Bloquear</string>
+    <string name="action_unblock">Desbloquear</string>
+    <string name="action_suspend">Suspender</string>
+    <string name="action_logs">Logs</string>
+    <string name="action_export_logs">Exportar</string>
+    <string name="action_export_cert">Exportar CA</string>
+    <string name="action_backup_now">Respaldar</string>
+    <string name="action_select_sd">Elegir SD</string>
+    <string name="action_start_broker">Iniciar</string>
+    <string name="action_stop_broker">Detener</string>
+    <string name="action_retry_queue">Sincronizar</string>
+    <string name="action_rotate_cert">Rotar TLS</string>
+
+    <string name="notif_channel_broker">Broker MQTT TLS</string>
+    <string name="notif_channel_broker_desc">Estado del servidor local MQTT cifrado de CoreDB.</string>
+    <string name="notif_broker_title">CoreDB activo</string>
+    <string name="notif_broker_text">Broker MQTT TLS escuchando en puerto %1$d</string>
+
+    <string name="empty_apps_title">Sin enlaces</string>
+    <string name="empty_apps_desc">Crea un enlace para conectar una aplicación.</string>
+    <string name="empty_logs_title">Sin eventos</string>
+    <string name="empty_logs_desc">Sin eventos.</string>
+</resources>

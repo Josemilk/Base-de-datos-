@@ -1,0 +1,6 @@
+{
+  "name": "CoreDB",
+  "description": "Servidor y base de datos local cifrada (SQLite/SQLCipher + WAL), broker MQTT TLS 1.2/1.3 embebido, ContentProvider/AIDL firmado y respaldo en Micro SD por SAF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
