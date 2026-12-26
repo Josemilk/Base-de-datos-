@@ -34,19 +34,14 @@ private val CoreDarkColorScheme = darkColorScheme(
     onErrorContainer = CrimsonError,
 )
 
-private val CoreShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp),
-)
-
 @Composable
 fun CoreDbTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = CoreDarkColorScheme,
-        typography = CoreTypography,
-        shapes = CoreShapes,
-        content = content,
-    )
+    ProvideCoreAdaptiveLayout(baseTypography = CoreTypography) { adaptedTypography, adaptedShapes ->
+        MaterialTheme(
+            colorScheme = CoreDarkColorScheme,
+            typography = adaptedTypography,
+            shapes = adaptedShapes,
+            content = content,
+        )
+    }
 }

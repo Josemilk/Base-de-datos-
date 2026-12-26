@@ -60,6 +60,7 @@ import com.example.ui.theme.CrimsonError
 import com.example.ui.theme.EmeraldOnPrimary
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LocalCoreLayout
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -78,12 +79,18 @@ fun DashboardScreen(
     onCreateNew: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val layout = LocalCoreLayout.current
     var showClearConfirm by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(
+            start = layout.screenPadding,
+            end = layout.screenPadding,
+            top = layout.itemSpacing,
+            bottom = layout.bottomContentPadding,
+        ),
+        verticalArrangement = Arrangement.spacedBy(layout.itemSpacing),
     ) {
         item {
             Row(
@@ -215,6 +222,7 @@ private fun CompactAppCard(
     onOpenDetail: () -> Unit,
     onShowQr: () -> Unit,
 ) {
+    val layout = LocalCoreLayout.current
     val app = row.app
     val isBlocked = app.estado == AppEstado.BLOQUEADA
     val metaParts = buildList {
@@ -230,22 +238,23 @@ private fun CompactAppCard(
             .testTag("app_card_${app.idApp}")
             .clickable(onClick = onOpenDetail),
         color = CarbonSurface,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(layout.cardRadius),
         border = BorderStroke(
             1.dp,
             if (isBlocked) CrimsonError.copy(alpha = 0.45f) else CarbonBorder,
         ),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
+        if (layout.stackHorizontalControls) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(layout.cardPadding),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         text = app.nombre,
@@ -253,11 +262,11 @@ private fun CompactAppCard(
                         color = TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f),
                     )
+                    Spacer(modifier = Modifier.width(6.dp))
                     StatusPill(estado = app.estado)
                 }
-                Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = metaParts,
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
@@ -266,31 +275,100 @@ private fun CompactAppCard(
                         row.mensajesPendientes > 0 -> AmberWarning
                         else -> TextMuted
                     },
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = onShowQr,
+                        modifier = Modifier.testTag("qr_button_${app.idApp}"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.QrCode2,
+                            contentDescription = "Ver enlace y QR",
+                            tint = EmeraldPrimary,
+                            modifier = Modifier.size(layout.iconSize + 2.dp),
+                        )
+                    }
+                    IconButton(
+                        onClick = onToggleBlock,
+                        modifier = Modifier.testTag("block_button_${app.idApp}"),
+                    ) {
+                        Icon(
+                            imageVector = if (isBlocked) Icons.Filled.CheckCircle else Icons.Filled.Block,
+                            contentDescription = stringResource(if (isBlocked) R.string.action_unblock else R.string.action_block),
+                            tint = if (isBlocked) EmeraldPrimary else CrimsonError,
+                            modifier = Modifier.size(layout.iconSize),
+                        )
+                    }
+                }
             }
-            IconButton(
-                onClick = onShowQr,
-                modifier = Modifier.testTag("qr_button_${app.idApp}"),
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = layout.cardPadding,
+                        top = layout.cardPadding * 0.75f,
+                        bottom = layout.cardPadding * 0.75f,
+                        end = 4.dp,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.QrCode2,
-                    contentDescription = "Ver enlace y QR",
-                    tint = EmeraldPrimary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            IconButton(
-                onClick = onToggleBlock,
-                modifier = Modifier.testTag("block_button_${app.idApp}"),
-            ) {
-                Icon(
-                    imageVector = if (isBlocked) Icons.Filled.CheckCircle else Icons.Filled.Block,
-                    contentDescription = stringResource(if (isBlocked) R.string.action_unblock else R.string.action_block),
-                    tint = if (isBlocked) EmeraldPrimary else CrimsonError,
-                    modifier = Modifier.size(20.dp),
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = app.nombre,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        StatusPill(estado = app.estado)
+                    }
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = metaParts,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                        color = when {
+                            row.errores > 0 -> CrimsonError
+                            row.mensajesPendientes > 0 -> AmberWarning
+                            else -> TextMuted
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                IconButton(
+                    onClick = onShowQr,
+                    modifier = Modifier.testTag("qr_button_${app.idApp}"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.QrCode2,
+                        contentDescription = "Ver enlace y QR",
+                        tint = EmeraldPrimary,
+                        modifier = Modifier.size(layout.iconSize + 2.dp),
+                    )
+                }
+                IconButton(
+                    onClick = onToggleBlock,
+                    modifier = Modifier.testTag("block_button_${app.idApp}"),
+                ) {
+                    Icon(
+                        imageVector = if (isBlocked) Icons.Filled.CheckCircle else Icons.Filled.Block,
+                        contentDescription = stringResource(if (isBlocked) R.string.action_unblock else R.string.action_block),
+                        tint = if (isBlocked) EmeraldPrimary else CrimsonError,
+                        modifier = Modifier.size(layout.iconSize),
+                    )
+                }
             }
         }
     }

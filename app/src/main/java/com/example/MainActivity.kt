@@ -75,6 +75,7 @@ import com.example.ui.theme.CoreDbTheme
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldOnPrimary
 import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.LocalCoreLayout
 import com.example.ui.theme.ObsidianBg
 import com.example.ui.theme.TextMuted
 
@@ -215,41 +216,40 @@ private fun CoreDbApp(viewModel: CoreViewModel) {
         context.startActivity(Intent.createChooser(shareIntent, "Compartir enlace CoreDB"))
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useRail = maxWidth >= 600.dp
-
-        val navRoutes = remember { CoreRoute.entries.filter { it.showInNav } }
-        val showBottomNav = currentRoute != CoreRoute.STORAGE.route
-        val openSettings: () -> Unit = {
-            navController.navigate(CoreRoute.STORAGE.route) {
-                launchSingleTop = true
-            }
+    val layout = LocalCoreLayout.current
+    val useRail = layout.useSideRail
+    val navRoutes = remember { CoreRoute.entries.filter { it.showInNav } }
+    val showBottomNav = currentRoute != CoreRoute.STORAGE.route
+    val openSettings: () -> Unit = {
+        navController.navigate(CoreRoute.STORAGE.route) {
+            launchSingleTop = true
         }
+    }
 
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = ObsidianBg,
-            contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            floatingActionButton = {
-                if (currentRoute == CoreRoute.DASHBOARD.route) {
-                    FloatingActionButton(
-                        onClick = viewModel::openNewAppDialog,
-                        containerColor = EmeraldPrimary,
-                        contentColor = EmeraldOnPrimary,
-                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                        modifier = Modifier
-                            .size(58.dp)
-                            .testTag("fab_new_app_link"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
-                            contentDescription = stringResource(R.string.action_new_link),
-                            modifier = Modifier.size(28.dp),
-                        )
-                    }
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = ObsidianBg,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        floatingActionButton = {
+            if (currentRoute == CoreRoute.DASHBOARD.route) {
+                FloatingActionButton(
+                    onClick = viewModel::openNewAppDialog,
+                    containerColor = EmeraldPrimary,
+                    contentColor = EmeraldOnPrimary,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
+                    modifier = Modifier
+                        .size(layout.fabSize)
+                        .testTag("fab_new_app_link"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = stringResource(R.string.action_new_link),
+                        modifier = Modifier.size(layout.iconSize + 6.dp),
+                    )
                 }
-            },
+            }
+        },
             bottomBar = {
                 if (!useRail && showBottomNav) {
                     NavigationBar(containerColor = CarbonSurface) {
@@ -326,7 +326,7 @@ private fun CoreDbApp(viewModel: CoreViewModel) {
                         startDestination = CoreRoute.DASHBOARD.route,
                         modifier = Modifier
                             .fillMaxSize()
-                            .widthIn(max = 960.dp),
+                            .widthIn(max = layout.maxContentWidth),
                     ) {
                         composable(CoreRoute.DASHBOARD.route) {
                             DashboardScreen(
@@ -388,7 +388,6 @@ private fun CoreDbApp(viewModel: CoreViewModel) {
                 }
             }
         }
-    }
 
     if (showNewAppDialog) {
         NewAppLinkDialog(

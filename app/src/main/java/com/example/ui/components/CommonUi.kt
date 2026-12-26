@@ -55,6 +55,7 @@ import com.example.ui.theme.CyanSecondary
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LocalCoreLayout
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -123,13 +124,14 @@ fun KpiTile(
     modifier: Modifier = Modifier,
     sublabel: String? = null,
 ) {
+    val layout = LocalCoreLayout.current
     Surface(
         modifier = modifier,
         color = CarbonSurface,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(layout.cardRadius),
         border = BorderStroke(1.dp, CarbonBorder),
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(layout.cardPadding)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -278,12 +280,13 @@ fun QrCodeCard(
     content: String,
     modifier: Modifier = Modifier,
 ) {
+    val layout = LocalCoreLayout.current
     val bitmap: Bitmap = remember(content) {
         QrGenerator.generate(content, sizePx = 560)
     }
     Box(
         modifier = modifier
-            .size(212.dp)
+            .size(layout.qrMaxSize)
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFF0F6FC))
             .padding(10.dp),
@@ -324,6 +327,8 @@ fun BrokerBadge(
             text = if (running) "TLS :$port" else "OFFLINE",
             style = MaterialTheme.typography.labelSmall,
             color = dotColor,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

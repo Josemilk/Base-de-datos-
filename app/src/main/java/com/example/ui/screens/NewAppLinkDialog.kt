@@ -60,6 +60,7 @@ import com.example.ui.theme.CyanSecondary
 import com.example.ui.theme.EmeraldOnPrimary
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LocalCoreLayout
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.util.Formatters
@@ -73,6 +74,7 @@ fun NewAppLinkDialog(
     onDismiss: () -> Unit,
 ) {
     BackHandler(onBack = onDismiss)
+    val layout = LocalCoreLayout.current
     var nameInput by remember { mutableStateOf("") }
     var showCredentials by remember { mutableStateOf(false) }
     var revealToken by remember { mutableStateOf(false) }
@@ -84,22 +86,22 @@ fun NewAppLinkDialog(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 20.dp)
+                .padding(horizontal = layout.screenPadding, vertical = 16.dp)
                 .imePadding(),
             contentAlignment = Alignment.Center,
         ) {
-            val qrSize = min(maxWidth - 72.dp, 220.dp).coerceAtLeast(140.dp)
+            val qrSize = min(maxWidth - 72.dp, layout.qrMaxSize).coerceAtLeast(136.dp)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = CarbonSurface,
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape((22f * layout.scaleFactor).coerceIn(16f, 24f).dp),
                 tonalElevation = 6.dp,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(18.dp),
+                        .padding(layout.cardPadding + 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     if (createdApp == null) {
@@ -285,33 +287,65 @@ fun NewAppLinkDialog(
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = { onShare(link) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                                    .testTag("share_link_button"),
+                        if (layout.stackHorizontalControls) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.action_share), maxLines = 1)
+                                OutlinedButton(
+                                    onClick = { onShare(link) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .testTag("share_link_button"),
+                                ) {
+                                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.action_share), maxLines = 1)
+                                }
+                                Button(
+                                    onClick = onDismiss,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = EmeraldPrimary,
+                                        contentColor = EmeraldOnPrimary,
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .testTag("close_qr_dialog_button"),
+                                ) {
+                                    Text(stringResource(R.string.action_close), maxLines = 1)
+                                }
                             }
-                            Button(
-                                onClick = onDismiss,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = EmeraldPrimary,
-                                    contentColor = EmeraldOnPrimary,
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                                    .testTag("close_qr_dialog_button"),
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Text(stringResource(R.string.action_close), maxLines = 1)
+                                OutlinedButton(
+                                    onClick = { onShare(link) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .testTag("share_link_button"),
+                                ) {
+                                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.action_share), maxLines = 1)
+                                }
+                                Button(
+                                    onClick = onDismiss,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = EmeraldPrimary,
+                                        contentColor = EmeraldOnPrimary,
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .testTag("close_qr_dialog_button"),
+                                ) {
+                                    Text(stringResource(R.string.action_close), maxLines = 1)
+                                }
                             }
                         }
                     }

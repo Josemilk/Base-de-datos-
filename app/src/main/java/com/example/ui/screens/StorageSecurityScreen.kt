@@ -73,6 +73,7 @@ import com.example.ui.theme.CyanSecondary
 import com.example.ui.theme.EmeraldOnPrimary
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LocalCoreLayout
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -106,14 +107,19 @@ fun StorageSecurityScreen(
         portInput = settings.brokerPort.toString()
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val isCompact = maxWidth < 360.dp
+    val layout = LocalCoreLayout.current
+    val isCompact = layout.stackHorizontalControls
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 104.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = layout.screenPadding,
+            end = layout.screenPadding,
+            top = layout.itemSpacing,
+            bottom = 36.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(layout.itemSpacing),
+    ) {
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -626,7 +632,6 @@ fun StorageSecurityScreen(
                 }
             }
         }
-    }
 
     if (showResetConfirm) {
         AlertDialog(

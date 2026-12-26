@@ -62,6 +62,7 @@ import com.example.ui.theme.CarbonSurfaceHigh
 import com.example.ui.theme.CrimsonError
 import com.example.ui.theme.CyanSecondary
 import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.LocalCoreLayout
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -89,134 +90,88 @@ fun MonitorScreen(
     onExportLogs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val layout = LocalCoreLayout.current
+    val isCompact = layout.stackHorizontalControls
     var confirmAction by remember { mutableStateOf<String?>(null) }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val isCompact = maxWidth < 360.dp
+    val kpis = listOf(
+        Triple("APPS ACTIVAS", "$activeAppsCount/$totalAppsCount", EmeraldPrimary to null),
+        Triple("CONECTADAS", "${brokerMetrics.connectedAppIds.size}", CyanSecondary to null),
+        Triple("RECIBIDOS", "${brokerMetrics.messagesReceived}", CyanSecondary to null),
+        Triple("ENVIADOS", "${brokerMetrics.messagesSent}", EmeraldPrimary to null),
+        Triple("COLA", "$totalPendingSync", (if (totalPendingSync > 0) AmberWarning else TextMuted) to null),
+        Triple("ERRORES", "$totalErrors", (if (totalErrors > 0) CrimsonError else TextMuted) to null),
+        Triple("BASE CIFRADA", Formatters.formatBytes(storageStats.dbBytes + storageStats.walBytes), CyanSecondary to "$totalRecords reg."),
+        Triple("MICRO SD", storageStats.sdFreeBytes?.let { Formatters.formatBytes(it) } ?: "Sin SD", (if (storageStats.sdDetected) EmeraldPrimary else AmberWarning) to null),
+    )
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = layout.screenPadding,
+            end = layout.screenPadding,
+            top = layout.itemSpacing,
+            bottom = layout.bottomContentPadding,
+        ),
+        verticalArrangement = Arrangement.spacedBy(layout.itemSpacing),
+    ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.testTag("monitor_back_button"),
                 ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.testTag("monitor_back_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Regresar",
-                            tint = TextPrimary,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.nav_monitor),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Regresar",
+                        tint = TextPrimary,
                     )
-                    BrokerBadge(running = brokerMetrics.running, port = brokerMetrics.port)
-                    IconButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier.testTag("monitor_open_settings_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Tune,
-                            contentDescription = "Ajustes",
-                            tint = TextSecondary,
-                        )
-                    }
                 }
-            }
-
-            // Métricas esenciales en cuadrícula limpia 2x4
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Text(
+                    text = stringResource(R.string.nav_monitor),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                BrokerBadge(running = brokerMetrics.running, port = brokerMetrics.port)
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.testTag("monitor_open_settings_button"),
                 ) {
-                    KpiTile(
-                        label = "APPS ACTIVAS",
-                        value = "$activeAppsCount/$totalAppsCount",
-                        accent = EmeraldPrimary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    KpiTile(
-                        label = "CONECTADAS",
-                        value = "${brokerMetrics.connectedAppIds.size}",
-                        accent = CyanSecondary,
-                        modifier = Modifier.weight(1f),
+                    Icon(
+                        imageVector = Icons.Outlined.Tune,
+                        contentDescription = "Ajustes",
+                        tint = TextSecondary,
                     )
                 }
             }
+        }
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+        // Cuadrícula adaptativa automática: 1 col (muy estrecho/fuente grande), 2 col (teléfono), 4 col (tablet/horizontal)
+        items(kpis.chunked(layout.kpiColumns)) { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(layout.gridSpacing),
+            ) {
+                rowItems.forEach { (label, value, stylePair) ->
                     KpiTile(
-                        label = "RECIBIDOS",
-                        value = "${brokerMetrics.messagesReceived}",
-                        accent = CyanSecondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    KpiTile(
-                        label = "ENVIADOS",
-                        value = "${brokerMetrics.messagesSent}",
-                        accent = EmeraldPrimary,
+                        label = label,
+                        value = value,
+                        accent = stylePair.first,
+                        sublabel = stylePair.second,
                         modifier = Modifier.weight(1f),
                     )
                 }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    KpiTile(
-                        label = "COLA",
-                        value = "$totalPendingSync",
-                        accent = if (totalPendingSync > 0) AmberWarning else TextMuted,
-                        modifier = Modifier.weight(1f),
-                    )
-                    KpiTile(
-                        label = "ERRORES",
-                        value = "$totalErrors",
-                        accent = if (totalErrors > 0) CrimsonError else TextMuted,
-                        modifier = Modifier.weight(1f),
-                    )
+                repeat(layout.kpiColumns - rowItems.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    KpiTile(
-                        label = "BASE CIFRADA",
-                        value = Formatters.formatBytes(storageStats.dbBytes + storageStats.walBytes),
-                        accent = CyanSecondary,
-                        sublabel = "$totalRecords reg.",
-                        modifier = Modifier.weight(1f),
-                    )
-                    KpiTile(
-                        label = "MICRO SD",
-                        value = storageStats.sdFreeBytes?.let { Formatters.formatBytes(it) } ?: "Sin SD",
-                        accent = if (storageStats.sdDetected) EmeraldPrimary else AmberWarning,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
+        }
 
             // Control minimalista del broker + sparkline solo cuando hay tráfico real
             item {
@@ -419,7 +374,6 @@ fun MonitorScreen(
                 }
             }
         }
-    }
 
     if (confirmAction != null) {
         val isQueue = confirmAction == "queue"
